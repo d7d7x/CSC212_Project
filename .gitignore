@@ -12,3 +12,9 @@
 /VehicleType.class
 /LinkedList.class
 /Node.class
+/DataTime.class
+/Ride.class
+/DateTime.class
+/PrivateRide.class
+/SharedRide.class
+/RideList.class
