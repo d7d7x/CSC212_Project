@@ -84,17 +84,7 @@ public class LinkedList<T> {
             current = null;
         }
     }
-    
-    public void insertFirst1(T val)
-    {
-    	Node<T> tmp = new Node<T>(val);
-    	tmp.next= head;
-    	head = tmp;
-    	if (current == null)
-    		current = head;
-    	size++;
-    }
-
+   
     public boolean find(T key) {
         Node<T> tmp = head;
         while (tmp != null) {
