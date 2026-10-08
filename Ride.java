@@ -1,71 +1,91 @@
 
 public abstract class Ride implements IRide  {
-	
+    private int rideId;
+    private String pickupLocation;
+    private IDateTime pickupTime;
+    private IDateTime dropoffTime;
+    private String dropoffLocation;
+    private IDriver driver;
+    
+    public Ride(int rideId, String pickupLocation, IDateTime pickupTime, 
+            IDateTime dropoffTime, String dropoffLocation, IDriver driver) {
+    this.rideId = rideId;
+    this.pickupLocation = pickupLocation;
+    this.pickupTime = pickupTime;
+    this.dropoffTime = dropoffTime;
+    this.dropoffLocation = dropoffLocation;
+    this.driver = driver;
+}
 
 	@Override
 	public int getRideId() {
-		// TODO Auto-generated method stub
-		return 0;
+		return rideId;
 	}
 
 	@Override
 	public String getPickupLocation() {
-		// TODO Auto-generated method stub
-		return null;
+		return pickupLocation;
 	}
 
 	@Override
 	public void setPickupLocation(String pickupLocation) {
-		// TODO Auto-generated method stub
+		this.pickupLocation = pickupLocation;
 		
 	}
 
 	@Override
 	public IDateTime getPickupTime() {
-		// TODO Auto-generated method stub
-		return null;
+		return pickupTime;
 	}
 
 	@Override
 	public IDateTime getDropoffTime() {
-		// TODO Auto-generated method stub
-		return null;
+		return dropoffTime;
 	}
 
 	@Override
 	public String getDropoffLocation() {
-		// TODO Auto-generated method stub
-		return null;
+		return dropoffLocation;
 	}
 
 	@Override
 	public void setDropoffLocation(String dropoffLocation) {
-		// TODO Auto-generated method stub
-		
+		this.dropoffLocation = dropoffLocation;
 	}
 
 	@Override
 	public IDriver getDriver() {
-		// TODO Auto-generated method stub
-		return null;
+		return driver;
 	}
 
 	@Override
 	public void setDriver(IDriver driver) {
-		// TODO Auto-generated method stub
-		
+		this.driver = driver;
 	}
 
 	@Override
-	public boolean hasRider(int riderId) {
-		// TODO Auto-generated method stub
-		return false;
+	public abstract boolean hasRider(int riderId);
+	
+	@Override
+	public String toString()
+	
+	{
+		String driverName = "";
+		if (driver == null)
+			driverName = "No Driver";
+		else
+			driverName = driver.getName();
+		
+		return "Ride " +rideId+": "+pickupLocation+" -> "+dropoffLocation+" (Driver: "+driverName+")";
 	}
 
 	@Override
 	public int compareTo(IRide other) {
-		// TODO Auto-generated method stub
-		return 0;
+		//i did this because if the other is null (no other) automatically the another is first (positive number)
+		if (other == null || other.getPickupLocation() == null) return 1;
+		if (this.getPickupLocation() == null) return -1;
+		
+		return this.getPickupLocation().compareToIgnoreCase(other.getPickupLocation());
 	}
 
 }

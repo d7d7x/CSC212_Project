@@ -1,5 +1,13 @@
 
 public class SharedRide extends Ride implements ISharedRide{
+	
+	
+	public SharedRide(int rideId, String pickupLocation, IDateTime pickupTime, IDateTime dropoffTime,
+			String dropoffLocation, IDriver driver) {
+		super(rideId, pickupLocation, pickupTime, dropoffTime, dropoffLocation, driver);
+		// TODO Auto-generated constructor stub
+	}
+
 	//d7d7 file
 	@Override
 	public int getRideId() {
