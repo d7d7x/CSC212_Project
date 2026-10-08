@@ -1,6 +1,5 @@
 
 public class DateTime implements IDateTime {
-	// d7d7 file 
     private final int year;
     private final int month;
     private final int day;
@@ -74,8 +73,21 @@ public class DateTime implements IDateTime {
 		}
 
 		@Override
+		// i did it like this so it first will check the biggest which is year if it's equal it will move to the next until 
+		// it reach the last 'minute' if it was equal the method will return 0 mean every date/time is equal 
 		public int compareTo(IDateTime other) {
-			// TODO Auto-generated method stub
-			return 0;
+		    if (this.year != other.getYear()) {
+		        return Integer.compare(this.year, other.getYear());
+		    }
+		    if (this.month != other.getMonth()) {
+		        return Integer.compare(this.month, other.getMonth());
+		    }
+		    if (this.day != other.getDay()) {
+		        return Integer.compare(this.day, other.getDay());
+		    }
+		    if (this.hour != other.getHour()) {
+		        return Integer.compare(this.hour, other.getHour());
+		    }
+		    return Integer.compare(this.minute, other.getMinute());
 		}
 	}

@@ -5,6 +5,7 @@
 public interface IRideSharingSystem {
 	// Loads riders from a CSV file.
 	// Returns true if loading succeeds; false otherwise.
+	//d7d7 method
 	boolean loadRidersFromCSV(String ridersFilePath);
 
 	// Loads drivers from a CSV file.
@@ -13,6 +14,7 @@ public interface IRideSharingSystem {
 
 	// Loads rides from a CSV file. All referenced riders and the assigned driver must already exist. It must enforce conflict rules
 	// Returns true if loading succeeds; false otherwise.
+	//d7d7 method
 	boolean loadRidesFromCSV(String ridesFilePath);
 
     //Adds a rider to the system after enforcing uniqueness by ID. Returns true if added; false if duplicate ID or invalid
@@ -78,6 +80,7 @@ public interface IRideSharingSystem {
      * - The ride must not conflict with the driver's current schedule.
      * It returns true if scheduled; false otherwise
      */
+    //d7d7 method
     boolean schedulePrivateRide(String pickupLocation, IDateTime pickupTime, IDateTime dropoffTime, String dropoffLocation, int riderId, int driverId);
 
     /**
@@ -89,6 +92,7 @@ public interface IRideSharingSystem {
      * - The ride must not conflict with the driver's current schedule.
      * It returns true if scheduled; false otherwise
      */
+    //d7d7 method
     boolean scheduleSharedRide(String pickupLocation, IDateTime pickupTime, IDateTime dropoffTime, String dropoffLocation, int[] riderIds, int driverId);
 
     //Searches for all rides whose pickup location matches the given location (may return multiple if pickup locations repeat).
