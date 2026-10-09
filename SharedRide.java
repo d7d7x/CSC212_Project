@@ -1,8 +1,10 @@
 
 public class SharedRide extends Ride implements ISharedRide{
 	private LinkedList<IRider> participants;
+	
 	public SharedRide(int rideId, String pickupLocation, IDateTime pickupTime, IDateTime dropoffTime,
-			String dropoffLocation, IDriver driver) {
+			String dropoffLocation, IDriver driver) 
+	{
 		super(rideId, pickupLocation, pickupTime, dropoffTime, dropoffLocation, driver);
 		this.participants = new LinkedList<IRider>();
 	}
