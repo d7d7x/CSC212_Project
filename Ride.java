@@ -81,11 +81,23 @@ public abstract class Ride implements IRide  {
 
 	@Override
 	public int compareTo(IRide other) {
-		//i did this because if the other is null (no other) automatically the another is first (positive number)
-		if (other == null || other.getPickupLocation() == null) return 1;
-		if (this.getPickupLocation() == null) return -1;
-		
-		return this.getPickupLocation().compareToIgnoreCase(other.getPickupLocation());
+		if (other == null) {
+	        return 1;
+	    }
+
+	    String thisLocation = getPickupLocation();
+	    String otherLocation = other.getPickupLocation();
+
+	    if (thisLocation == null && otherLocation == null) {
+	        return 0;
+	    }
+	    if (thisLocation == null) {
+	        return -1;
+	    }
+	    if (otherLocation == null) {
+	        return 1;
+	    }
+	    return thisLocation.compareToIgnoreCase(otherLocation);
 	}
 
 }

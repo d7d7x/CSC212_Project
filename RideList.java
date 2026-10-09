@@ -9,6 +9,9 @@ public class RideList implements IRideList{
 	@Override
 	public boolean addRide(IRide ride) 
 	{
+		if (ride == null)  
+		    return false;
+		
 		if (rides.empty())
 		{
 			rides.insertFirst(ride);
@@ -19,8 +22,8 @@ public class RideList implements IRideList{
 		while (true)
 		{
 
-			if (rides.retrieve().getPickupLocation().compareTo(ride.getPickupLocation()) > 0)
-			{
+			if (ride.compareTo(rides.retrieve()) < 0) {
+
 				// because we can't access the LinkedList 
 				// what i did is to update the val in the current node
 				// then insert a new node with the old data 
@@ -71,8 +74,10 @@ public class RideList implements IRideList{
 		rides.findFirst();
 		while (true)
 		{
-			if (rides.retrieve().getPickupLocation().equals(pickupLocation))
-			{
+			String location = rides.retrieve().getPickupLocation();
+			if (pickupLocation != null && location != null
+			        && location.equals(pickupLocation)) {
+
 				if (tmp.empty())
 					tmp.insertFirst(rides.retrieve());
 				else
@@ -103,8 +108,11 @@ public class RideList implements IRideList{
 			if (currentride instanceof IPrivateRide)
 			{
 				IPrivateRide p = (IPrivateRide)currentride;
-				if (p.getRider().getName().equals(riderFullName))
+				IRider rider = p.getRider();
+				if (rider != null && rider.getName() != null
+				        && rider.getName().equals(riderFullName))
 				{
+
 					if (tmp.empty()) tmp.insertFirst(currentride);
 					else tmp.insert(currentride);
 
@@ -118,12 +126,14 @@ public class RideList implements IRideList{
 			{
 				ISharedRide sr = (ISharedRide)currentride;
 				LinkedList<IRider> participants = sr.getParticipants();
-				if (!!participants.empty())
+				if (!participants.empty())
 				{
 					participants.findFirst();
 					while (true)
 					{
-						if (participants.retrieve().getName().equals(riderFullName))
+						IRider rider = participants.retrieve();
+						if (rider != null && rider.getName() != null
+						        && rider.getName().equals(riderFullName)) 
 						{
 							if (tmp.empty()) tmp.insertFirst(currentride);
 							else tmp.insert(currentride);

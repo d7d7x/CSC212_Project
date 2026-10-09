@@ -20,4 +20,5 @@ public interface IRideList {
 
     //return number of rides stored.
     int size();
+
 }

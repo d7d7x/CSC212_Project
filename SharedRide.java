@@ -33,8 +33,13 @@ public class SharedRide extends Ride implements ISharedRide{
 
 	@Override
 	public boolean addParticipant(IRider rider) {
+		// to make sure it's not null also it's not duplicate
+		if (rider == null || hasRider(rider.getId())) {
+		    return false;
+		}
 		participants.insertFirst(rider);
 		return true;
+
 	}
 
 	@Override
