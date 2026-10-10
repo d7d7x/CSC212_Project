@@ -1,26 +1,23 @@
-import java.util.LinkedList;
-
-public abstract class Person implements IPerson {
-    // Msmt10 File
+public abstract class Person implements IPerson{
+    //Msmt10 File
     private int Id;
     private String name;
     private String phoneNumber;
+    protected LinkedList<IRide> rideHistory;
 
     public Person(int Id, String name, String phoneNumber) {
         this.Id = Id;
         this.name = name;
         setPhoneNumber(phoneNumber);
+        this.rideHistory = new LinkedList<>();
     }
-
-    // =======getters and setters========
+    //=======getters & setters========
     public int getId() {
         return Id;
     }
-
     public String getName() {
         return name;
     }
-
     public String getPhoneNumber() {
         return phoneNumber;
     }
@@ -28,31 +25,18 @@ public abstract class Person implements IPerson {
     public void setName(String name) {
         this.name = name;
     }
-
-    public void setPhoneNumber(String phoneNumber) {
-        if (phoneNumber == null) {
-            throw new IllegalArgumentException("Phone number cannot be null.");
+    public void setPhoneNumber(String phoneNumber){
+        if (phoneNumber == null || !phoneNumber.matches("\\d{10}")) {
+            throw new IllegalArgumentException("Phone number must be exactly 10 digits (numeric characters only).");
         }
-        if (phoneNumber.length() != 10) {
-            throw new IllegalArgumentException("Phone number must be exactly 10 digits.");
-        }
-        if (phoneNumber.matches("\\d{10}")) {
-            this.phoneNumber = phoneNumber;
-        } else {
-            throw new IllegalArgumentException("Phone number must contain only numeric characters.");
-        }
+        this.phoneNumber = phoneNumber;
     }
 
     public LinkedList<IRide> getRideHistory() {
-        return null;
+        return rideHistory;
     }
-
     @Override
     public String toString() {
-        return "Person{" +
-                "Id=" + Id +
-                ", name='" + name + '\'' +
-                ", phoneNumber='" + phoneNumber + '\'' +
-                '}';
+        return "Person [Id=" + Id + ", name=" + name + ", phoneNumber=" + phoneNumber + ", rideHistory=" + rideHistory + "]";
     }
 }
