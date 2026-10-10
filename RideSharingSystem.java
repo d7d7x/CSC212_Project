@@ -11,7 +11,7 @@ public class RideSharingSystem implements IRideSharingSystem {
 
 	public RideSharingSystem() {
 		riders  = new RiderList(); // you must do it guys   
-		drivers = new DriverList();// you must do it guys  
+		drivers = new DriverList();  
 		rides   = new RideList();    
 		nextRideId = 1;
 	}
@@ -63,10 +63,42 @@ public class RideSharingSystem implements IRideSharingSystem {
 	}
 
 	@Override
-	public boolean loadDriversFromCSV(String driversFilePath) {
-		// TODO Auto-generated method stub
-		return false;
-	}
+public boolean loadDriversFromCSV(String driversFilePath) {
+    try (BufferedReader br =
+            new BufferedReader(new FileReader(driversFilePath))) {
+
+        String line;
+
+        while ((line = br.readLine()) != null) {
+            if (line.trim().isEmpty()) {
+                continue;
+            }
+
+            String[] fields = line.split(",", -1); // -1 to include trailing empty strings	
+
+            if (fields.length != 5) {
+                return false;
+            }
+
+            int id = Integer.parseInt(fields[0].trim()); //trim to remove any leading/trailing whitespace
+            String name = fields[1].trim();
+            String phone = fields[2].trim();
+            String plate = fields[3].trim();
+            VehicleType type =
+                    VehicleType.valueOf(fields[4].trim());
+
+            Driver driver = new Driver(id, name, phone, plate, type);
+
+            if (!addDriver(driver)) {
+                return false;
+            }
+        }
+
+        return true;
+    } catch (java.io.IOException | IllegalArgumentException e) {
+        return false;
+    }
+}
 
 	@Override
 	public boolean loadRidesFromCSV(String ridesFilePath) {
@@ -143,8 +175,8 @@ public class RideSharingSystem implements IRideSharingSystem {
 
 	@Override
 	public boolean addDriver(IDriver driver) {
-		// TODO Auto-generated method stub
-		return false;
+		
+			return drivers.add(driver);
 	}
 
 	@Override
@@ -179,39 +211,122 @@ public class RideSharingSystem implements IRideSharingSystem {
 
 	@Override
 	public IDriver searchDriverById(int driverId) {
-		// TODO Auto-generated method stub
-		return null;
+		
+		return drivers.findById(driverId);
 	}
 
 	@Override
 	public IDriver searchDriverByVehiclePlate(String vehiclePlate) {
-		// TODO Auto-generated method stub
-		return null;
+		
+		return drivers.findByVehiclePlate(vehiclePlate);
 	}
 
 	@Override
 	public LinkedList<IDriver> searchDriversByVehicleType(VehicleType vehicleType) {
-		// TODO Auto-generated method stub
-		return null;
+		
+		return drivers.findByVehicleType(vehicleType);
 	}
 
 	@Override
 	public LinkedList<IDriver> getAllDrivers() {
-		// TODO Auto-generated method stub
-		return null;
+		
+		return drivers.getAll();
 	}
 
 	@Override
 	public boolean removeRider(int riderId) {
-		// TODO Auto-generated method stub
+		
 		return false;
 	}
 
+	
+	
+	private void removeFromHistory(IPerson person, int rideId) {
+    LinkedList<IRide> history = person.getRideHistory();
+
+    if (history.empty()) {
+        return;
+    }
+
+    history.findFirst();
+
+    while (true) {
+        if (history.retrieve().getRideId() == rideId) {
+            history.remove();
+            return;
+        }
+
+        if (history.last()) {
+            break;
+        }
+
+        history.findNext();
+    }
+}
+	
+
+	private void cleanRideHistories(IRide ride) {
+    int rideId = ride.getRideId();
+
+    removeFromHistory(ride.getDriver(), rideId);
+
+    if (ride instanceof IPrivateRide) {
+        IPrivateRide privateRide = (IPrivateRide) ride;
+        removeFromHistory(privateRide.getRider(), rideId);
+    } else if (ride instanceof ISharedRide) {
+        ISharedRide sharedRide = (ISharedRide) ride;
+        LinkedList<IRider> participants = sharedRide.getParticipants();
+
+        if (participants.empty()) {
+            return;
+        }
+
+        participants.findFirst();
+
+        while (true) {
+            removeFromHistory(participants.retrieve(), rideId);
+
+            if (participants.last()) {
+                break;
+            }
+
+            participants.findNext();
+        }
+    }
+}
+	
+	
 	@Override
 	public boolean removeDriver(int driverId) {
-		// TODO Auto-generated method stub
-		return false;
-	}
+    if (drivers.findById(driverId) == null) {
+        return false;
+    }
+
+    LinkedList<IRide> allRides = rides.getAllAlphabetically();
+
+    if (allRides.empty()) {
+        return drivers.removeById(driverId);
+    }
+
+    allRides.findFirst();
+
+    while (true) {
+        IRide ride = allRides.retrieve();
+
+       if (ride.getDriver().getId() == driverId) {
+    		cleanRideHistories(ride);
+    		rides.removeRideById(ride.getRideId());
+
+    	if (allRides.empty()) {
+       		 break;
+    }
+
+    allRides.findFirst();
+}
+    }
+
+    return drivers.removeById(driverId);
+}
 
 	@Override
 

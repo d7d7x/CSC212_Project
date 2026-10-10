@@ -20,9 +20,57 @@ public class Main {
                 case 2:  /* TODO S1/S2 */                                              break;
                 case 3:  /* TODO S1/S2 */                                              break;
                 case 4:  /* TODO S1/S2 */                                              break;
-                case 5:  /* TODO S1/S2 */                                              break;
-                case 6:  /* TODO S1/S2 */                                              break;
-                case 7:  /* TODO S1/S2 */                                              break;
+               
+                case 5:   {  printAll(system.getAllDrivers());
+                                            break;}
+
+                case 6: {
+                 try {
+                        System.out.print(
+                                "Vehicle type (SEDAN, LUXURY_SEDAN, SUV, VAN): ");
+
+                        VehicleType vehicleType = VehicleType.valueOf(
+                                input.nextLine().trim().toUpperCase());
+
+                        printAll(system.searchDriversByVehicleType(vehicleType));
+
+                    } catch (IllegalArgumentException e) {
+                        System.out.println(
+                                "Invalid vehicle type. Enter SEDAN, LUXURY_SEDAN, SUV, or VAN.");
+                    }
+                break;}
+                case 7:{
+                     try {
+                            System.out.print("Driver ID: ");
+                            int dId = Integer.parseInt(input.nextLine().trim());
+
+                            System.out.print("Full name: ");
+                            String dName = input.nextLine().trim();
+
+                            System.out.print("Phone number (10 digits): ");
+                            String dPhone = input.nextLine().trim();
+
+                            System.out.print("Vehicle plate (e.g., ABC1234): ");
+                            String dPlate = input.nextLine().trim();
+
+                            System.out.print("Vehicle type (SEDAN, LUXURY_SEDAN, SUV, VAN): ");
+                            VehicleType dType = VehicleType.valueOf(
+                                    input.nextLine().trim().toUpperCase());
+
+                            Driver driver = new Driver(dId, dName, dPhone, dPlate, dType);
+                            boolean success = system.addDriver(driver);
+
+                            if (success) {
+                                System.out.println("Driver added successfully.");
+                            } else {
+                                System.out.println("Failed: duplicate driver ID or vehicle plate.");
+                            }
+                        } catch (IllegalArgumentException e) {
+        System.out.println("Invalid driver information. Check ID, phone, plate, and vehicle type.");
+    }
+
+    break;
+}
                 
                 
                 case 8:  printAll(system.getAllRidesAlphabetically());                 
@@ -55,8 +103,6 @@ public class Main {
         
 
     }
-    
-    
     
     // some helper methods
     private static void handleAddRide(RideSharingSystem system, Scanner input) {
