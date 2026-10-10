@@ -10,7 +10,7 @@ public class RideSharingSystem implements IRideSharingSystem {
 	private int nextRideId;
 
 	public RideSharingSystem() {
-		riders  = new RiderList(); // you must do it guys   
+		riders  = new RiderList();  
 		drivers = new DriverList();  
 		rides   = new RideList();    
 		nextRideId = 1;
@@ -169,8 +169,7 @@ public boolean loadDriversFromCSV(String driversFilePath) {
 
 	@Override
 	public boolean addRider(IRider rider) {
-		// TODO Auto-generated method stub
-		return false;
+		return riders.add(rider);
 	}
 
 	@Override
@@ -181,32 +180,27 @@ public boolean loadDriversFromCSV(String driversFilePath) {
 
 	@Override
 	public IRider searchRiderById(int riderId) {
-		// TODO Auto-generated method stub
-		return null;
+		return riders.findById(riderId);
 	}
 
 	@Override
 	public IRider searchRiderByEmail(String email) {
-		// TODO Auto-generated method stub
-		return null;
+		return riders.findByEmail(email);
 	}
 
 	@Override
 	public LinkedList<IRider> searchRidersByName(String fullName) {
-		// TODO Auto-generated method stub
-		return null;
+		return riders.findByName(fullName);
 	}
 
 	@Override
 	public LinkedList<IRider> searchRidersByHomeCity(String homeCity) {
-		// TODO Auto-generated method stub
-		return null;
+		return riders.findByHomeCity(homeCity);
 	}
 
 	@Override
 	public LinkedList<IRider> getAllRiders() {
-		// TODO Auto-generated method stub
-		return null;
+		return riders.getAll();
 	}
 
 	@Override
@@ -235,9 +229,58 @@ public boolean loadDriversFromCSV(String driversFilePath) {
 
 	@Override
 	public boolean removeRider(int riderId) {
-		
-		return false;
-	}
+    if (!riders.removeById(riderId)) {
+        return false;
+    }
+
+    LinkedList<IRide> allRides = rides.getAllAlphabetically();
+    LinkedList<IRide> snapshot = new LinkedList<>();
+
+    if (!allRides.empty()) {
+        allRides.findFirst();
+
+        while (true) {
+            snapshot.insert(allRides.retrieve());
+
+            if (allRides.last()) {
+                break;
+            }
+
+            allRides.findNext();
+        }
+    }
+
+    if (snapshot.empty()) {
+        return true;
+    }
+
+    snapshot.findFirst();
+
+    while (true) {
+        IRide ride = snapshot.retrieve();
+
+        if (ride.hasRider(riderId)) {
+            if (ride instanceof IPrivateRide) {
+                rides.removeRideById(ride.getRideId());
+            } else if (ride instanceof ISharedRide) {
+                ISharedRide sharedRide = (ISharedRide) ride;
+                sharedRide.removeParticipantById(riderId);
+
+                if (sharedRide.isEmpty()) {
+                    rides.removeRideById(ride.getRideId());
+                }
+            }
+        }
+
+        if (snapshot.last()) {
+            break;
+        }
+
+        snapshot.findNext();
+    }
+
+    return true;
+}
 
 	
 	

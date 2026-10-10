@@ -8,35 +8,48 @@ public class RiderList implements IRiderList {
         this.size = 0;
     }
     
-    public boolean add(IRider rider){
-        if(riders.empty()){
+    public boolean add(IRider rider) {
+    if (rider == null) {
+        return false;
+    }
+
+    if (riders.empty()) {
+        riders.insert(rider);
+        size++;
+        return true;
+    }
+
+    riders.findFirst();
+
+    if (rider.getId() == riders.retrieve().getId()) {
+        return false;
+    }
+
+    if (rider.getId() < riders.retrieve().getId()) {
+        riders.insertFirst(rider);
+        size++;
+        return true;
+    }
+
+    while (!riders.last()) {
+        IRider previous = riders.retrieve();
+        riders.findNext();
+
+        if (rider.getId() == riders.retrieve().getId()) {
+            return false;
+        }
+
+        if (rider.getId() < riders.retrieve().getId()) {
+            riders.find(previous);
             riders.insert(rider);
             size++;
             return true;
         }
-        if(rider.getId() < riders.head.data.getId()){
-            Node<IRider> newNode=new Node<>(rider);
-            newNode.next=riders.head;
-            riders.head=newNode;
-            size++;
-            return true;
-        }
-        else if(rider.getId() == riders.head.data.getId()){
-            return false;
-        }
-        Node<IRider> prev=riders.head;
-        while(prev.next!=null && prev.next.data.getId() < rider.getId()){
-            prev=prev.next;
-        }
-        if (prev.next != null && prev.next.data.getId() == rider.getId()){
-            return false;
-        }
-        Node<IRider> newNode=new Node<>(rider);
-        newNode.next=prev.next;
-        prev.next=newNode;
-        size++;
-        return true;
     }
+    riders.insert(rider);
+    size++;
+    return true;
+}
 
     public IRider findById(int riderId){
         if(riders.empty()){
@@ -60,14 +73,14 @@ public class RiderList implements IRiderList {
     public LinkedList<IRider> findByName(String fullName) {
         LinkedList<IRider> match=new LinkedList<IRider>();
         if(riders.empty()) {
-            return null;
+            return match;
         }
         riders.findFirst();
         while(!riders.last()){
             if(riders.retrieve().getName().equals(fullName)){
                 match.insert(riders.retrieve());
             }
-            riders.findFirst();
+            riders.findNext();
         }
         if(riders.retrieve().getName().equals(fullName)){
             match.insert(riders.retrieve());
@@ -193,7 +206,7 @@ public class RiderList implements IRiderList {
         }
         riders.findFirst();
         while (!riders.last()) {
-            if(riders.retrieve().getName().equals(homeCity)){
+            if(riders.retrieve().getHomeCity().equals(homeCity)){
                 riders.remove();
                 size--;
                 homeCityMatched++;
@@ -202,7 +215,7 @@ public class RiderList implements IRiderList {
                 riders.findNext();
             }
         }
-        if(riders.retrieve().getName().equals(homeCity)){
+        if(riders.retrieve().getHomeCity().equals(homeCity)){
             riders.remove();
             size--;
             homeCityMatched++;
