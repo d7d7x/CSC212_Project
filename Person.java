@@ -44,7 +44,7 @@ public abstract class Person implements IPerson {
     }
 
     public LinkedList<IRide> getRideHistory() {
-        return null; // Placeholder implementation, should be overridden in subclasses
+        return null;
     }
 
     @Override
