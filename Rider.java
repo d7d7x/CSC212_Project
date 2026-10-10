@@ -8,8 +8,8 @@ public class Rider extends Person implements IRider {
         this.email=email;
         this.homeCity=homeCity;
     }
-  
     //=========setters & getters===========
+
     public String getEmail(){
         return email;
     }
