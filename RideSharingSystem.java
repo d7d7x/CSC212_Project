@@ -48,7 +48,7 @@ public class RideSharingSystem implements IRideSharingSystem {
 				String phone = p[3];
 				String city = p[4];
 
-				Rider rider = new Rider(id, name, email, phone, city);
+				Rider rider = new Rider(id, name, phone, email, city);
 				riders.add(rider);
 
 
