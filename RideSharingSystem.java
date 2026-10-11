@@ -317,12 +317,19 @@ public boolean loadDriversFromCSV(String driversFilePath) {
     		cleanRideHistories(ride);
     		rides.removeRideById(ride.getRideId());
 
-    	if (allRides.empty()) {
-       		 break;
-    }
+    			if (allRides.empty()) {
+       				 break;
+   					 }
 
-    allRides.findFirst();
-}
+    		allRides.findFirst();
+		}
+				else {
+					if (allRides.last()) {
+						break;
+					}
+					allRides.findNext();
+				}
+
     }
 
     return drivers.removeById(driverId);
