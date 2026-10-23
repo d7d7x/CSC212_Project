@@ -229,7 +229,8 @@ public boolean loadDriversFromCSV(String driversFilePath) {
 
 	@Override
 	public boolean removeRider(int riderId) {
-    if (!riders.removeById(riderId)) {
+    IRider removedRider = riders.findById(riderId);
+    if (removedRider == null || !riders.removeById(riderId)) {
         return false;
     }
 
@@ -261,12 +262,15 @@ public boolean loadDriversFromCSV(String driversFilePath) {
 
         if (ride.hasRider(riderId)) {
             if (ride instanceof IPrivateRide) {
+                cleanRideHistories(ride);
                 rides.removeRideById(ride.getRideId());
             } else if (ride instanceof ISharedRide) {
                 ISharedRide sharedRide = (ISharedRide) ride;
+                removeFromHistory(removedRider, ride.getRideId());
                 sharedRide.removeParticipantById(riderId);
 
                 if (sharedRide.isEmpty()) {
+                    removeFromHistory(ride.getDriver(), ride.getRideId());
                     rides.removeRideById(ride.getRideId());
                 }
             }
@@ -410,7 +414,10 @@ public boolean loadDriversFromCSV(String driversFilePath) {
 		}
 		PrivateRide newRide = new PrivateRide(nextRideId++, pickupLocation, pickupTime, dropoffTime, dropoffLocation, driver);
 		newRide.setRider(rider);
-		return rides.addRide(newRide); 
+		if (!rides.addRide(newRide)) return false;
+        driver.getRideHistory().insertFirst(newRide);
+        rider.getRideHistory().insertFirst(newRide);
+        return true; 
 	}
 
 
@@ -425,7 +432,7 @@ public boolean loadDriversFromCSV(String driversFilePath) {
 			return false;
 
 		// Check whether the array is empty or contains some duplicate IDs
-		if (riderIds == null || riderIds.length == 0) {
+		if (riderIds == null || riderIds.length < 2) {
 			return false;
 		}
 
@@ -477,7 +484,16 @@ public boolean loadDriversFromCSV(String driversFilePath) {
 		for (int id : riderIds)
 			newRide.addParticipant(riders.findById(id));
 
-		return rides.addRide(newRide);
+		if (!rides.addRide(newRide)) return false;
+        driver.getRideHistory().insertFirst(newRide);
+        LinkedList<IRider> participants = newRide.getParticipants();
+        participants.findFirst();
+        while (true) {
+            participants.retrieve().getRideHistory().insertFirst(newRide);
+            if (participants.last()) break;
+            participants.findNext();
+        }
+        return true;
 	}
 
 	@Override

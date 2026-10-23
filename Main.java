@@ -13,8 +13,13 @@ public class Main {
         while (choice != 0) {
             printMenu();
             System.out.print("Enter your choice: ");
-            choice = input.nextInt();
-            input.nextLine();
+            if (!input.hasNextLine()) break;
+            try {
+                choice = Integer.parseInt(input.nextLine().trim());
+            } catch (NumberFormatException e) {
+                System.out.println("Invalid choice. Enter a number from 0 to 12.");
+                continue;
+            }
 
             switch (choice) {
                 case 1: {
@@ -148,7 +153,11 @@ public class Main {
                     break;
 
                 case 12:
-                    handleAddRide(system, input);
+                    try {
+                        handleAddRide(system, input);
+                    } catch (NumberFormatException e) {
+                        System.out.println("Invalid ride ID. Enter numeric IDs.");
+                    }
                     break;
 
                 case 0:
