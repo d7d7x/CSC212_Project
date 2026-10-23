@@ -1,9 +1,9 @@
 
 public abstract class Ride implements IRide  {
-    private int rideId;
+    private final int rideId;
     private String pickupLocation;
-    private IDateTime pickupTime;
-    private IDateTime dropoffTime;
+    private final IDateTime pickupTime;
+    private final IDateTime dropoffTime;
     private String dropoffLocation;
     private IDriver driver;
     
@@ -76,7 +76,8 @@ public abstract class Ride implements IRide  {
 		else
 			driverName = driver.getName();
 		
-		return "Ride " +rideId+": "+pickupLocation+" -> "+dropoffLocation+" (Driver: "+driverName+")";
+		return "Ride " +rideId+": "+pickupLocation+" -> "+dropoffLocation
+				+" ["+pickupTime.format()+" - "+dropoffTime.format()+"] (Driver: "+driverName+")";
 	}
 
 	@Override

@@ -39,24 +39,31 @@ public class RideSharingSystem implements IRideSharingSystem {
 		try {
 			BufferedReader br = new BufferedReader(new FileReader(ridersFilePath));
 			String line = br.readLine();
+			boolean allLoaded = true;
 
 			while (line != null) {
-				String[] p = line.split(",");
-				int id = Integer.parseInt(p[0]);
-				String name = p[1];
-				String email = p[2];
-				String phone = p[3];
-				String city = p[4];
+				if (!line.trim().isEmpty()) {
+					try {
+						String[] p = line.split(",");
+						int id = Integer.parseInt(p[0].trim());
+						String name = p[1].trim();
+						String email = p[2].trim();
+						String phone = p[3].trim();
+						String city = p[4].trim();
 
-				Rider rider = new Rider(id, name, phone, email, city);
-				riders.add(rider);
-
-
+						Rider rider = new Rider(id, name, phone, email, city);
+						if (!addRider(rider)) {
+							allLoaded = false;
+						}
+					} catch (Exception e) {
+						allLoaded = false;
+					}
+				}
 				line = br.readLine();
 			}
 
 			br.close();
-			return true;
+			return allLoaded;
 		} catch (Exception e) {
 			return false;
 		}
@@ -68,33 +75,39 @@ public boolean loadDriversFromCSV(String driversFilePath) {
             new BufferedReader(new FileReader(driversFilePath))) {
 
         String line;
+        boolean allLoaded = true;
 
         while ((line = br.readLine()) != null) {
             if (line.trim().isEmpty()) {
                 continue;
             }
 
-            String[] fields = line.split(",", -1); // -1 to include trailing empty strings	
+            String[] fields = line.split(",", -1); // -1 to include trailing empty strings
 
             if (fields.length != 5) {
-                return false;
+                allLoaded = false;
+                continue;
             }
 
-            int id = Integer.parseInt(fields[0].trim()); //trim to remove any leading/trailing whitespace
-            String name = fields[1].trim();
-            String phone = fields[2].trim();
-            String plate = fields[3].trim();
-            VehicleType type =
-                    VehicleType.valueOf(fields[4].trim());
+            try {
+                int id = Integer.parseInt(fields[0].trim()); //trim to remove any leading/trailing whitespace
+                String name = fields[1].trim();
+                String phone = fields[2].trim();
+                String plate = fields[3].trim();
+                VehicleType type =
+                        VehicleType.valueOf(fields[4].trim());
 
-            Driver driver = new Driver(id, name, phone, plate, type);
+                Driver driver = new Driver(id, name, phone, plate, type);
 
-            if (!addDriver(driver)) {
-                return false;
+                if (!addDriver(driver)) {
+                    allLoaded = false;
+                }
+            } catch (IllegalArgumentException e) {
+                allLoaded = false;
             }
         }
 
-        return true;
+        return allLoaded;
     } catch (java.io.IOException | IllegalArgumentException e) {
         return false;
     }
@@ -105,55 +118,55 @@ public boolean loadDriversFromCSV(String driversFilePath) {
 		try {
 			BufferedReader br = new BufferedReader(new FileReader(ridesFilePath));
 			String line = br.readLine();
+			boolean allLoaded = true;
 
 			while (line != null) {
-				// it will skips empty lines 
+				// it will skips empty lines
 				if (line.trim().isEmpty()) {
 					line = br.readLine();
-					continue; 
+					continue;
 				}
 
-				String[] p = line.split(",");
+				try {
+					String[] p = line.split(",");
 
-				String type       = p[0].trim();
-				String pickupLoc  = p[1].trim();
-				IDateTime pickup  = parseDate(p[2].trim());
-				IDateTime dropoff = parseDate(p[3].trim());
-				String dropoffLoc = p[4].trim();
-				int driverId      = Integer.parseInt(p[5].trim());
-
-
-				String[] riderStrings = p[6].trim().split(";");
-				int[] riderIds = new int[riderStrings.length];
-				for (int i = 0; i < riderStrings.length; i++)
-					riderIds[i] = Integer.parseInt(riderStrings[i].trim());
+					String type       = p[0].trim();
+					String pickupLoc  = p[1].trim();
+					IDateTime pickup  = parseDate(p[2].trim());
+					IDateTime dropoff = parseDate(p[3].trim());
+					String dropoffLoc = p[4].trim();
+					int driverId      = Integer.parseInt(p[5].trim());
 
 
-				boolean scheduled;
+					String[] riderStrings = p[6].trim().split(";");
+					int[] riderIds = new int[riderStrings.length];
+					for (int i = 0; i < riderStrings.length; i++)
+						riderIds[i] = Integer.parseInt(riderStrings[i].trim());
 
-				if ("PRIVATE".equalsIgnoreCase(type))
-				{
-					if (riderIds.length != 1) 
+
+					boolean scheduled = false;
+
+					if ("PRIVATE".equalsIgnoreCase(type))
 					{
-						return false;
+						if (riderIds.length == 1)
+						{
+							scheduled = schedulePrivateRide(
+									pickupLoc, pickup, dropoff, dropoffLoc, riderIds[0], driverId);
+						}
 					}
-					scheduled = schedulePrivateRide(
-							pickupLoc, pickup, dropoff, dropoffLoc, riderIds[0], driverId);
-				} 
-				else if ("SHARED".equalsIgnoreCase(type)) 
-				{
+					else if ("SHARED".equalsIgnoreCase(type))
+					{
 
-					scheduled = scheduleSharedRide(
-							pickupLoc, pickup, dropoff, dropoffLoc, riderIds, driverId);
-				} 
-				else 
-				{
-					return false; // Unknown ride type
-				}
+						scheduled = scheduleSharedRide(
+								pickupLoc, pickup, dropoff, dropoffLoc, riderIds, driverId);
+					}
 
-				if (!scheduled) 
-				{
-					return false; 
+					if (!scheduled)
+					{
+						allLoaded = false;
+					}
+				} catch (Exception e) {
+					allLoaded = false;
 				}
 
 
@@ -161,7 +174,7 @@ public boolean loadDriversFromCSV(String driversFilePath) {
 
 			}
 			br.close();
-			return true; 
+			return allLoaded;
 		} catch (Exception e) {
 			return false; 
 		}
@@ -169,6 +182,9 @@ public boolean loadDriversFromCSV(String driversFilePath) {
 
 	@Override
 	public boolean addRider(IRider rider) {
+		if (rider == null || riders.findByEmail(rider.getEmail()) != null) {
+			return false;
+		}
 		return riders.add(rider);
 	}
 

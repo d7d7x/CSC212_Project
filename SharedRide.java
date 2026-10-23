@@ -65,4 +65,20 @@ public class SharedRide extends Ride implements ISharedRide{
 		return  participants.empty();
 	}
 
+	@Override
+	public String toString() {
+		String names = "";
+		if (!participants.empty()) {
+			participants.findFirst();
+			while (true) {
+				names = names + participants.retrieve().getName();
+				if (participants.last())
+					break;
+				names = names + ", ";
+				participants.findNext();
+			}
+		}
+		return "SHARED " + super.toString() + " (Riders: " + names + ")";
+	}
+
 }

@@ -66,7 +66,7 @@ public class Main {
                         if (success) {
                             System.out.println("Rider added successfully.");
                         } else {
-                            System.out.println("Failed to add rider: duplicate ID or invalid information.");
+                            System.out.println("Failed to add rider: duplicate ID, duplicate email, or invalid information.");
                         }
                     } catch (IllegalArgumentException e) {
                         System.out.println("Invalid rider information: " + e.getMessage());
@@ -135,20 +135,20 @@ public class Main {
                     break;
 
                 case 9:
-                    System.out.println("Enter pickup location: ");
-                    String pickupLoc = input.nextLine();
+                    System.out.print("Enter pickup location: ");
+                    String pickupLoc = input.nextLine().trim();
                     printAll(system.searchRidesByPickupLocation(pickupLoc));
                     break;
 
                 case 10:
-                    System.out.println("Enter rider name: ");
-                    String riderName = input.nextLine();
+                    System.out.print("Enter rider name: ");
+                    String riderName = input.nextLine().trim();
                     printAll(system.searchRidesByRiderName(riderName));
                     break;
 
                 case 11:
                     System.out.print("Enter pickup location for shared ride: ");
-                    String sharedLoc = input.nextLine();
+                    String sharedLoc = input.nextLine().trim();
                     printAll(system.getSharedRideParticipants(sharedLoc));
                     break;
 
@@ -156,7 +156,7 @@ public class Main {
                     try {
                         handleAddRide(system, input);
                     } catch (NumberFormatException e) {
-                        System.out.println("Invalid ride ID. Enter numeric IDs.");
+                        System.out.println("Invalid ID. Enter numeric IDs.");
                     }
                     break;
 
@@ -178,14 +178,14 @@ public class Main {
                                                              // "PRIVATE" with no extra space
 
         System.out.print("Pickup Location: ");
-        String pLoc = input.nextLine();
+        String pLoc = input.nextLine().trim();
 
         // Use the helper method to read dates safely from the user
         IDateTime pickupTime = readDateTime(input, "Pickup Time");
         IDateTime dropoffTime = readDateTime(input, "Drop-off Time");
 
         System.out.print("Drop-off Location: ");
-        String dLoc = input.nextLine();
+        String dLoc = input.nextLine().trim();
 
         System.out.print("Driver ID: ");
         int dId = Integer.parseInt(input.nextLine().trim()); // we convert the id form String to int
@@ -248,7 +248,7 @@ public class Main {
 
                 // Create and return the DateTime object
                 return new DateTime(year, month, day, hour, minute);
-            } catch (Exception e) {
+            } catch (IllegalArgumentException | ArrayIndexOutOfBoundsException e) {
                 System.out.println("Wrong format. Please try again.");
             }
         }

@@ -59,9 +59,9 @@ public class Driver extends Person implements IDriver {
 
     @Override
     public String toString() {
-        return "Person [Id: " + getId() + 
+        return "Driver [ID: " + getId() + 
         ", name: " + getName() 
-        + ", phoneNumber: " + getPhoneNumber() +
-         ", vehiclePlate: " + getVehiclePlate() 
-         +"Vehicle type: "+ getVehicleType() +"]" ;}
+        + ", phone: " + getPhoneNumber() +
+         ", vehicle plate: " + getVehiclePlate() 
+         + ", vehicle type: "+ getVehicleType() +"]" ;}
 }

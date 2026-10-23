@@ -37,6 +37,6 @@ public class Rider extends Person implements IRider {
 
     @Override
     public String toString() {
-        return "Rider [email=" + email + ", homeCity=" + homeCity + ", getId()=" + getId() + ", getName()=" + getName() + ", getPhoneNumber()=" + getPhoneNumber() + "]";
+        return "Rider [ID: " + getId() + ", name: " + getName() + ", phone: " + getPhoneNumber() + ", email: " + email + ", home city: " + homeCity + "]";
     }
 }

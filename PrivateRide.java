@@ -26,4 +26,12 @@ public class PrivateRide extends Ride implements IPrivateRide {
 		
 	}
 
+	@Override
+	public String toString() {
+		String riderName = "No Rider";
+		if (rider != null)
+			riderName = rider.getName();
+		return "PRIVATE " + super.toString() + " (Rider: " + riderName + ")";
+	}
+
 }
