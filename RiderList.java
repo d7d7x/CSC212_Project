@@ -1,5 +1,4 @@
 public class RiderList implements IRiderList {
-    //Msmt10 File
     private LinkedList<IRider> riders;
     private int size;
 

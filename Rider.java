@@ -1,5 +1,4 @@
 public class Rider extends Person implements IRider {
-    //Msmt10 File
     private String email;
     private String homeCity;
 

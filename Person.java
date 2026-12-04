@@ -1,5 +1,4 @@
 public abstract class Person implements IPerson{
-    //Msmt10 File
     private final int Id;
     private String name;
     private String phoneNumber;
